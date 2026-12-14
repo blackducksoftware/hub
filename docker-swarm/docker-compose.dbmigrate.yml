@@ -12,7 +12,7 @@ services:
     user: 'cfssl:root'
 
   postgres:
-    image: blackducksoftware/blackduck-postgres:16-2.12
+    image: blackducksoftware/blackduck-postgres:16-2.13
     volumes:
       - postgres96-data-volume:/var/lib/postgresql/data
       - storage-volume:/tmp/uploads
@@ -31,7 +31,7 @@ services:
         condition: on-failure
         
   postgres-upgrader:
-    image: blackducksoftware/blackduck-postgres-upgrader:16-1.6
+    image: blackducksoftware/blackduck-postgres-upgrader:16-1.7
     volumes:
       - postgres96-data-volume:/var/lib/postgresql/data
     env_file: [blackduck-config.env]
