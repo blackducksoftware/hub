@@ -70,14 +70,6 @@ services:
       - /var/run
       - /opt/blackduck/hub/webserver/filebeat
       - /opt/blackduck/hub/webserver/logrotate
-  documentation:
-    read_only: true
-    volumes:
-      - /opt/blackduck/hub/hub-documentation/logs
-      - /opt/blackduck/hub/hub-documentation/conf
-      - /opt/blackduck/hub/filebeat
-      - /opt/blackduck/hub/tomcat
-      - /tmp
   redis:
     read_only: true
     volumes:

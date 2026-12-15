@@ -46,6 +46,9 @@ spec:
             name: {{ .Release.Name }}-blackduck-config
         - configMapRef:
             name: {{ .Release.Name }}-binaryscanner-config
+        env:
+        - name: LIMITED_LOGGING
+          value: "true"
         {{- if .Values.binaryscanner.registry }}
         image: {{ .Values.binaryscanner.registry }}/bdba-worker:{{ .Values.binaryscanner.imageTag }}
         {{- else }}

@@ -68,7 +68,7 @@ spec:
         - name: HUB_MIN_MEMORY
           value: {{ .Values.jobrunner.hubMinMemory }}
         {{- end }}
-        - name: blackduck.hub.pool.max.active
+        - name: blackduck.hub.db.pool.max.active
         {{- if .Values.jobrunner.dbPoolMaxActive }}
           value: {{ quote .Values.jobrunner.dbPoolMaxActive }}
         {{- else }}

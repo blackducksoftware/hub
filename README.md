@@ -2,9 +2,9 @@
 
 This repository contains orchestration files and documentation for deploying Black Duck Docker containers.
 
-## Location of Black Duck 2026.7.3 archive:
+## Location of Black Duck 2026.11.0 archive:
 
-https://github.com/blackducksoftware/hub/archive/v2026.7.3.tar.gz
+https://github.com/blackducksoftware/hub/archive/v2026.11.0.tar.gz
 
 NOTE:
 
@@ -25,7 +25,6 @@ https://github.com/blackducksoftware/hub/releases
 * https://hub.docker.com/r/blackducksoftware/blackduck-authentication/
 * https://hub.docker.com/r/blackducksoftware/blackduck-bomengine/
 * https://hub.docker.com/r/blackducksoftware/blackduck-cfssl/
-* https://hub.docker.com/r/blackducksoftware/blackduck-documentation/
 * https://hub.docker.com/r/blackducksoftware/blackduck-integration
 * https://hub.docker.com/r/blackducksoftware/blackduck-jobrunner/
 * https://hub.docker.com/r/blackducksoftware/blackduck-logstash/

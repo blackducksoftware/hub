@@ -34,18 +34,6 @@ services:
           cpus: "0.200"
           memory: "260M"
       replicas: 1
-  documentation:
-    environment:
-      HUB_MAX_MEMORY: "922M"
-    deploy:
-      resources:
-        limits:
-          cpus: "0.300"
-          memory: "1024M"
-        reservations:
-          cpus: "0.100"
-          memory: "768M"
-      replicas: 1
   jobrunner:
     environment:
       HUB_MAX_MEMORY: "4239M"

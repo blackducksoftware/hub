@@ -68,7 +68,7 @@ spec:
         - name: HUB_MIN_MEMORY
           value: {{ .Values.scan.hubMinMemory }}
         {{- end }}
-        - name: blackduck.hub.pool.max.active
+        - name: blackduck.hub.db.pool.max.active
         {{- if .Values.scan.dbPoolMaxActive }}
           value: {{ quote .Values.scan.dbPoolMaxActive }}
         {{- else }}

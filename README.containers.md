@@ -7,16 +7,15 @@ There are a number of containers that make up the application. Here are quick de
 2. [BOM Engine Container (blackduck-bomengine)](#-bom-engine-container-blackduck-bomengine)
 3. [Binary Analysis Worker Container (bdba-worker)](#-binary-analysis-worker-container-bdba-worker)
 4. [CA Container (blackduck-cfssl)](#-ca--container-blackduck-cfssl)
-5. [Documentation Container (blackduck-documentation)](#-documentation-container-blackduck-documentation)
-6. [Integration Container (blackduck-integration)](#-integration-container-artifactory-integration)
-7. [Job Runner Container (blackduck-jobrunner)](#-job-runner-container-blackduck-jobrunner)
+5. [Integration Container (blackduck-integration)](#-integration-container-artifactory-integration)
+6. [Job Runner Container (blackduck-jobrunner)](#-job-runner-container-blackduck-jobrunner)
 7. [LogStash Container (blackduck-logstash)](#-logstash--container-blackduck-logstash)
-9. [RabbitMQ Container (rabbitmq)](#-rabbitmq-container-rabbitmq)
-10. [Registration Container (blackduck-registration)](#-registration-container-blackduck-registration)
-11. [ScanMatch Container (blackduck-scan)](#-scanmatch-container-blackduck-scanmatch)
-12. [Storage Container (blackduck-storage)](#-storage-container-blackduck-storage)
-13. [Web App Container (blackduck-webapp)](#-web-app-container-blackduck-webapp)
-14. [Web Server Container (blackduck-nginx)](#-web-server-container-blackduck-nginx)
+8. [RabbitMQ Container (rabbitmq)](#-rabbitmq-container-rabbitmq)
+9. [Registration Container (blackduck-registration)](#-registration-container-blackduck-registration)
+10. [ScanMatch Container (blackduck-scan)](#-scanmatch-container-blackduck-scanmatch)
+11. [Storage Container (blackduck-storage)](#-storage-container-blackduck-storage)
+12. [Web App Container (blackduck-webapp)](#-web-app-container-blackduck-webapp)
+13. [Web Server Container (blackduck-nginx)](#-web-server-container-blackduck-nginx)
 
 # Web App Container (blackduck-webapp)
 ----
@@ -371,40 +370,6 @@ This container needs to connect to the PostgreSQL database server.
 This container runs as UID 1001 by default. Do not run it as root.
 
 
-# Documentation Container (blackduck-documentation)
-----
-
-## Container Description
-
-The Documentation container will serve documentation for the application.
-
-## Scalability
-
-There should only be a single instance of this container. It currently cannot be scaled.
-
-## Links/Ports
-
-This container will need to connect to these other containers/services:
-
-* logstash
-* cfssl
-
-The container will need to expose port 8443 to other containers that will link to it.
-
-## Alternate Host Name Environment Variables
-
-There are times when running in other types of orchestrations that it is useful to have host names set for these containers that are not the default that Docker
-Compose or Docker Swarm use. These environment variables can be set to override the default host names:
-
-* logstash - $HUB_LOGSTASH_HOST
-* cfssl - $HUB_CFSSL_HOST
-
-## Users/Groups
-
-This container runs as UID 8080. If the container is started as UID 0 (root) then the user will be switched to UID 8080:root before executing its main process.
-This container is also able to be started as a random UID as long as it is also started within the root group (GID/fsGroup 0).
-
-
 # Web Server Container (blackduck-nginx)
 ----
 
@@ -423,7 +388,6 @@ This container will need to connect to these other containers/services:
 
 * cfssl
 * webapp
-* documentation
 * scan
 * authentication
 * storage
@@ -440,7 +404,6 @@ There are times when running in other types of orchestrations that any individua
 * authentication - $HUB_AUTHENTICATION_HOST
 * scanmatch - $HUB_SCANMATCH_HOST
 * cfssl - $HUB_CFSSL_HOST
-* documentation - $HUB_DOC_HOST
 * storage - $BLACKDUCK_STORAGE_HOST
 
 ## Users/Groups

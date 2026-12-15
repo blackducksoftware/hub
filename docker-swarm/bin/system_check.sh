@@ -41,7 +41,7 @@ set -o noglob
 
 readonly NOW="$(date +"%Y%m%dT%H%M%S%z")"
 readonly NOW_ZULU="$(date -u +"%Y%m%dT%H%M%SZ")"
-readonly HUB_VERSION="${HUB_VERSION:-2026.7.3}"
+readonly HUB_VERSION="${HUB_VERSION:-2026.11.0}"
 readonly OUTPUT_FILE="${SYSTEM_CHECK_OUTPUT_FILE:-system_check_${NOW}.txt}"
 readonly PROPERTIES_FILE="${SYSTEM_CHECK_PROPERTIES_FILE:-${OUTPUT_FILE%.txt}.properties}"
 readonly SUMMARY_FILE="${SYSTEM_CHECK_SUMMARY_FILE:-${OUTPUT_FILE%.txt}_summary.properties}"
@@ -71,7 +71,6 @@ declare -ar REQ_CONTAINER_SIZES_G5=(
     "hub_binaryscanner=4096 4096 4096 4096 4096 4096 4096"
     "hub_bomengine=1024 1024 1024 1024 1024 1024 1024"
     "hub_cfssl=260 260 260 260 1024 1024 1024"
-    "hub_documentation=768 768 768 768 768 768 768"
     "hub_jobrunner=1280 1280 1280 1280 1280 1280 1280"
     "hub_logstash=1536 1536 1536 1536 1536 1536 1536"
     "hub_postgres=8192 16384 24576 65536 90112 106496 131072"
@@ -94,7 +93,6 @@ declare -ar REQ_CONTAINER_SIZES_G4=(
     "hub_binaryscanner=4096 4096 4096 4096 4096 4096 4096"
     "hub_bomengine=4608 5600 5600 5120 5120 5120 5120"
     "hub_cfssl=260 260 260 512 1024 1024 1024"
-    "hub_documentation=1024 1024 1024 1024 1536 1536 1536"
     "hub_jobrunner=4710 8192 8192 8192 8192 8192 8192"
     "hub_logstash=1229 2428 3072 3072 4096 4096 4096"
     "hub_matchengine=5120 8192 8192 8192 10240 10240 10240"
@@ -119,7 +117,6 @@ declare -ar REQ_CONTAINER_SIZES_G3=(
     "hub_binaryscanner=4096 4096 4096 4096 4096 4096 4096"
     "hub_bomengine=4608 4608 4608 4608 4608 4608 4608"
     "hub_cfssl=260 260 260 512 1024 1024 1024"
-    "hub_documentation=1024 1024 1024 1024 1536 1536 1536"
     "hub_jobrunner=4710 6451 6451 6451 6451 6451 6451"
     "hub_logstash=1229 1741 2048 4096 4096 5120 5120"
     "hub_matchengine=5120 6000 14436 10240 10240 10240 10240"
@@ -143,7 +140,6 @@ declare -ar SPH_MEM_SIZES_G4=(
     # "SERVICE=10sph 120sph 250sph 500sph 1000sph 1500sph 2000sph" # in MB
     "hub_authentication=1106 1843 1843 1843 1844 1844 2765"
     "hub_bomengine=4148 5000 5000 4608 4608 4608 4068"
-    "hub_documentation=922 922 922 922 1383 1383 1383"
     "hub_integration=1024 1024 1024 1024 1024 1024 1024"
     "hub_jobrunner=4240 7373 7373 7373 7373 7373 7373"
     "hub_logstash=1106 2185 2765 2765 3687 3687 3687"
@@ -158,7 +154,6 @@ declare -ar SPH_MEM_SIZES_G3=(
     # "SERVICE=10sph 120sph 250sph 500sph 1000sph 1500sph 2000sph" # in MB
     "hub_authentication=1106 1475 1475 1475 1844 2765 2765"
     "hub_bomengine=4148 4148 4148 4148 4148 4148 4148"
-    "hub_documentation=922 922 922 922 1383 1383 1383"
     "hub_integration=1024 1024 1024 1024 1024 1024 1024"
     "hub_jobrunner=4240 5807 5807 5807 5807 5807 5807"
     "hub_logstash=1106 1567 1844 3687 3687 4608 4608"
@@ -243,7 +238,6 @@ declare -ar REPLICABLE=(
     #"hub_binaryscanner=$PASS"
     #"hub_bomengine=$PASS"
     "hub_cfssl=$FAIL"
-    "hub_documentation=$WARN"
     #"hub_integration=$PASS"
     #"hub_jobrunner=$PASS"
     "hub_logstash=$FAIL"
@@ -279,12 +273,12 @@ readonly NETWORK_TESTS_SKIPPED="*** Network Tests Skipped at command line ***"
 
 # Hostnames Black Duck uses within the docker network
 readonly HUB_RESERVED_HOSTNAMES="postgres postgres-upgrader postgres-waiter authentication webapp scan jobrunner cfssl logstash \
-registration webserver documentation redis bomengine rabbitmq matchengine integration"
+registration webserver redis bomengine rabbitmq matchengine integration"
 
 readonly CONTAINERS_WITHOUT_CURL="nginx|postgres|postgres-upgrader|postgres-waiter|alert-database|cadvisor"
 
 # Versioned (not "1.0.x") blackducksoftware images
-readonly VERSIONED_HUB_IMAGES="blackduck-authentication|blackduck-bomengine|blackduck-documentation|blackduck-jobrunner|blackduck-matchengine|blackduck-redis|blackduck-registration|blackduck-scan|blackduck-storage|blackduck-webapp"
+readonly VERSIONED_HUB_IMAGES="blackduck-authentication|blackduck-bomengine|blackduck-jobrunner|blackduck-matchengine|blackduck-redis|blackduck-registration|blackduck-scan|blackduck-storage|blackduck-webapp"
 readonly VERSIONED_BDBA_IMAGES="bdba-worker"
 readonly VERSIONED_ALERT_IMAGES="blackduck-alert"
 
@@ -2521,8 +2515,6 @@ _get_container_size_info() {
                     service="hub_binaryscanner";;
                 (blackducksoftware/blackduck-cfssl*)
                     service="hub_cfssl"; memvar="container_memory";;
-                (blackducksoftware/blackduck-documentation*)
-                    service="hub_documentation";;
                 (blackducksoftware/blackduck-integration*)
                     service="hub_integration";; 
                 (blackducksoftware/blackduck-jobrunner*)
@@ -4894,7 +4886,6 @@ systemCheck.container.authentication.status=$(get_container_status "blackducksof
 systemCheck.container.binaryscanner.status=$(get_container_status "blackducksoftware/bdba-worker:*")
 systemCheck.container.bomengine.status=$(get_container_status "blackducksoftware/blackduck-bomengine:*")
 systemCheck.container.cfssl.status=$(get_container_status "blackducksoftware/blackduck-cfssl:*")
-systemCheck.container.documentation.status=$(get_container_status "blackducksoftware/blackduck-documentation:*")
 systemCheck.container.jobrunner.status=$(get_container_status "blackducksoftware/blackduck-jobrunner:*")
 systemCheck.container.logstash.status=$(get_container_status "blackducksoftware/blackduck-logstash:*")
 systemCheck.container.nginx.status=$(get_container_status "blackducksoftware/blackduck-nginx:*")

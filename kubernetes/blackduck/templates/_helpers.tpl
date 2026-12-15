@@ -41,7 +41,6 @@ CFSSL: {{ .Release.Name }}-blackduck-cfssl:8888
 CLIENT_CERT_CN: {{ .Release.Name }}-blackduck-binaryscanner
 HUB_AUTHENTICATION_HOST: {{ .Release.Name }}-blackduck-authentication
 HUB_CFSSL_HOST: {{ .Release.Name }}-blackduck-cfssl
-HUB_DOC_HOST: {{ .Release.Name }}-blackduck-documentation
 HUB_JOBRUNNER_HOST: {{ .Release.Name }}-blackduck-jobrunner
 HUB_LOGSTASH_HOST: {{ .Release.Name }}-blackduck-logstash
 HUB_BOMENGINE_HOST: {{ .Release.Name }}-blackduck-bomengine
@@ -196,6 +195,19 @@ Enable integration
 {{- if .Values.enableIntegration -}}
 ENABLE_INTEGRATION_SERVICE: "true"
 BLACKDUCK_INTEGRATION_HOST: {{ .Release.Name }}-blackduck-integration
+{{- end -}}
+{{- end -}}
+
+{{/*
+Enable SBOM Service (requires the integration pod)
+*/}}
+{{- define "enableSbomService" -}}
+{{- if .Values.enableSbomService -}}
+{{- if not .Values.enableIntegration -}}
+{{- fail "enableSbomService requires enableIntegration=true to deploy with SBOM Service" -}}
+{{- end -}}
+BLACKDUCK_SBOM_USE_EXTERNAL_SERVICE: "true"
+BLACKDUCK_SBOM_SERVICE_BASE_URL: {{ required "use --set sbomService.baseUrl to deploy with SBOM Service" .Values.sbomService.baseUrl | quote }}
 {{- end -}}
 {{- end -}}
 

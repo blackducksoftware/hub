@@ -8,7 +8,7 @@ fullnameOverride:
 isKubernetes: true
 isAzure: false
 
-imageTag: "2026.7.3"
+imageTag: "2026.11.0"
 
 # Docker registry to pull Black Duck images
 registry: docker.io/blackducksoftware
@@ -50,6 +50,14 @@ enableApplicationLevelEncryption: false
 
 # enable artifactory integration
 enableIntegration: false
+
+# enable SBOM import/export through the external SBOM Service
+# requires enableIntegration and the SBOM Service feature to be enabled for the registration key
+enableSbomService: false
+
+sbomService:
+  # SBOM Service instance URL; must match the targeted KB instance as SBOM Service authentication relies on KB generated JWTs
+  baseUrl: "https://sbom.blackduck.com"
 
 # configure Black Duck to use an Alert instance
 # (default alertNamespace is Release.Namespace)
@@ -161,6 +169,7 @@ environs:
   RABBIT_MQ_PORT: "5671"
   RABBITMQ_DEFAULT_VHOST: "protecodesc"
   RUN_SECRETS_DIR: "/tmp/secrets"
+  BLACKDUCK_SNIPPET_MIN_BLOCK_SIZE: "8"
   SCANNER_CONCURRENCY: "1"
   STRUCTURED_LOGGING: "false"
 
@@ -207,7 +216,7 @@ postgres:
   podSecurityContext: {}
   securityContext: {}
   resources: {}
-  imageTag: 16-2.13
+  imageTag: 17-2.6
   ### Postgres main data volume
   # pvc related parameters for postgres container. set if you want to create your own PVC
   persistentVolumeClaimName:
@@ -235,7 +244,7 @@ postgresUpgrader:
   securityContext: {}
   podSecurityContext: {}
   resources: {}
-  imageTag: 16-1.7
+  imageTag: 17-1.1
   imagePullPolicy: IfNotPresent
 
 postgresWaiter:
@@ -263,7 +272,7 @@ authentication:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   # pvc related parameters for authentication container. set if you want to create your own PVC (used for migration)
   persistentVolumeClaimName:
   # PVC claim size
@@ -289,8 +298,9 @@ binaryscanner:
   # override the docker registry at container level
   registry: "docker.io/blackducksoftware"
   # override the global imageTag
-  imageTag: 2026.9.2
-  environs: {}
+  imageTag: 2026.9.3
+  environs:
+    CRAFTHASH_URL: https://chaas.blackduck.com
   nodeSelector: {}
   tolerations: []
   affinity: {}
@@ -311,7 +321,7 @@ bomengine:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   affinity: {}
   nodeSelector: {}
@@ -327,7 +337,7 @@ cfssl:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 1.0.40
+  imageTag: 1.0.41
   # pvc related parameters for cfssl container. set if you want to create your own PVC (used for migration)
   persistentVolumeClaimName:
   # PVC claim size
@@ -347,27 +357,11 @@ cfssl:
   podAnnotations: {}
   imagePullPolicy: IfNotPresent
 
-documentation:
-  # override the docker registry at container level
-  registry:
-  # override the global imageTag
-  imageTag: 2026.7.3
-  nodeSelector: {}
-  tolerations: []
-  affinity: {}
-  podSecurityContext: {}
-  securityContext: {}
-  resources:
-    limits:
-      memory: "512Mi"
-  podAnnotations: {}
-  imagePullPolicy: IfNotPresent
-
 jobrunner:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   nodeSelector: {}
   tolerations: []
@@ -410,7 +404,7 @@ redis:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   tlsEnabled: false
   maxTotal: 128
   maxIdle: 128
@@ -430,7 +424,7 @@ registration:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   # pvc related parameters for registration container. set if you want to create your own PVC (used for migration)
   persistentVolumeClaimName:
   # PVC claim size
@@ -458,7 +452,7 @@ scan:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   nodeSelector: {}
   tolerations: []
@@ -476,7 +470,7 @@ scanmatch:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   nodeSelector: {}
   tolerations: []
@@ -492,7 +486,7 @@ storage:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   # PVC related parameters for storage cache container.
   # If you want to use already existing persistance volume for blackduck tools & reports storage, use this option to configure the existing pvc name.
   persistentVolumeClaimName:
@@ -519,7 +513,7 @@ webapp:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   # pvc related parameters for webapp container. set if you want to create your own PVC (used for migration)
   persistentVolumeClaimName:
   # PVC claim size
@@ -568,7 +562,7 @@ webserver:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   nodeSelector: {}
   tolerations: []
   affinity: {}
@@ -582,7 +576,7 @@ matchengine:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   nodeSelector: {}
   tolerations: []
@@ -601,7 +595,7 @@ integration:
   # override the docker registry at container level
   registry:
   # override the global imageTag
-  imageTag: 2026.7.3
+  imageTag: 2026.11.0
   dbPoolMaxActive:
   affinity: {}
   nodeSelector: {}

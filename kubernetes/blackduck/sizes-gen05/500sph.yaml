@@ -38,17 +38,6 @@ cfssl:
     requests:
       cpu: 200m
       memory: 260Mi
-documentation:
-  replicas: 1
-  maxRamPercentage: 90
-  resources:
-    limits:
-      cpu: 300m
-      memory: 1024Mi
-    requests:
-      cpu: 100m
-      memory: 768Mi
-  hubMinMemory: 300m
 jobrunner:
   replicas: 2
   maxRamPercentage: 85

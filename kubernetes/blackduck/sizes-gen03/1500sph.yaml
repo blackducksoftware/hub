@@ -40,17 +40,6 @@ cfssl:
       cpu: "300m"
       memory: "1024Mi"
 
-documentation:
-  replicas: 1
-  hubMaxMemory: "1383m"
-  resources:
-    limits:
-      cpu: "500m"
-      memory: "1536Mi"
-    requests:
-      cpu: "300m"
-      memory: "1536Mi"
-
 jobrunner:
   replicas: 6
   hubMaxMemory: "5807m"

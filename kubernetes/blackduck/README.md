@@ -99,6 +99,22 @@ postgres.isExternal: true
 
 > NOTE: Regardless of whatever database deployment method you choose, ensure that you regularly perform backups and periodically verify the integrity of those backups.
 
+### SBOM Service Configuration
+
+To redirect SBOM import and export requests to the Black Duck SBOM Service, set the following parameters to true. The SBOM Service integration depends on the integration pod, so `enableIntegration` must also be set.
+
+```yaml
+enableIntegration: true
+enableSbomService: true
+```
+
+By default, the production SBOM Service instance is targeted. The SBOM Service instance must match the KnowledgeBase instance targeted by Black Duck, as SBOM Service authentication relies on KnowledgeBase generated tokens. To target a different instance, update the following parameter:
+
+```yaml
+sbomService.baseUrl: "https://sbom.blackduck.com"
+```
+
+> NOTE: The SBOM Service feature must also be enabled for your registration key.
 
 ## Exposing the Black Duck User Interface (UI)
 
@@ -276,7 +292,7 @@ The following table lists the configurable parameters of the Black Duck chart an
 | Parameter                  | Description                                                                                                                                                    | Default                                                                                                                                                                                    |
 |----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `registry`                 | Image repository                                                                                                                                               | `docker.io/blackducksoftware`                                                                                                                                                              |
-| `imageTag`                 | Version of Black Duck                                                                                                                                          | `2026.7.3`                                                                                                                                                                                |
+| `imageTag`                 | Version of Black Duck                                                                                                                                          | `2026.11.0`                                                                                                                                                                                |
 | `imagePullSecrets`         | Reference to one or more secrets to be used when pulling images                                                                                                | `[]`                                                                                                                                                                                       |
 | `tlsCertSecretName`        | Name of Webserver TLS Secret containing Certificates (if not provided Certificates will be generated)                                                          |                                                                                                                                                                                            |
 | `exposeui`                 | Enable Black Duck Web Server User Interface (UI)                                                                                                               | `true`                                                                                                                                                                                     |
@@ -290,6 +306,8 @@ The following table lists the configurable parameters of the Black Duck chart an
 | `maxTotalSourceSizeinMB`   | Source code upload's maximum total source size in MB                                                                                                           | `4000`                                                                                                                                                                                     |
 | `enableBinaryScanner`      | If true, binary analysis will be enabled by deploying the binary scan worker                                                                                   | `false`                                                                                                                                                                                    |
 | `enableIntegration`        | If true, blackduck integration will be enabled by setting in the environment variable (this takes priority over environs flag values)                          | `false`                                                                                                                                                                                    |
+| `enableSbomService`        | If true, SBOM import and export will use the SBOM Service (requires `enableIntegration`)                                                                       | `false`                                                                                                                                                                                    |
+| `sbomService.baseUrl`      | SBOM Service instance URL; must match the targeted KnowledgeBase instance                                                                                      | `https://sbom.blackduck.com`                                                                                                                                                               |
 | `enableAlert`              | If true, the Black Duck Alert service will be added to the nginx configuration with the environ  `"HUB_ALERT_HOST:<blackduck_name>-alert.<blackduck_name>.svc` | `false`                                                                                                                                                                                    |
 | `enableIPV6`               | If true, IPV6 support will be enabled by setting in the environment variable (this takes priority over environs flag values)                                   | `true`                                                                                                                                                                                     |
 | `certAuthCACertSecretName` | Own Certificate Authority (CA) for Black Duck Certificate Authentication                                                                                       | `run this command "kubectl create secret generic -n <namespace> <name>-blackduck-auth-custom-ca --from-file=AUTH_CUSTOM_CA=ca.crt" and provide the secret name`                            |
@@ -383,7 +401,7 @@ The following table lists the configurable parameters of the Black Duck chart an
 | Parameter                                 | Description                                        | Default                  |
 |-------------------------------------------|----------------------------------------------------|--------------------------|
 | `binaryscanner.registry`                  | Image repository to be override at container level | `docker.io/blackducksoftware`  |
-| `binaryscanner.imageTag`                  | Image tag to be override at container level        | `2026.9.2` |
+| `binaryscanner.imageTag`                  | Image tag to be override at container level        | `2026.9.3` |
 | `binaryscanner.resources.limits.Cpu`      | Binary Scanner container CPU Limit                 | `1000m`                  |
 | `binaryscanner.resources.requests.Cpu`    | Binary Scanner container CPU request               | `1000m`                  |
 | `binaryscanner.resources.limits.memory`   | Binary Scanner container Memory Limit              | `2048Mi`                 |
@@ -399,7 +417,7 @@ The following table lists the configurable parameters of the Black Duck chart an
 | Parameter                         | Description                                              | Default          |
 |-----------------------------------|----------------------------------------------------------|------------------|
 | `cfssl.registry`                  | Image repository to be override at container level       |                  |
-| `cfssl.imageTag`                  | Image tag to be override at container level              | `1.0.40` |
+| `cfssl.imageTag`                  | Image tag to be override at container level              | `1.0.41` |
 | `cfssl.resources.limits.memory`   | Cfssl container Memory Limit                             | `640Mi`          |
 | `cfssl.resources.requests.memory` | Cfssl container Memory request                           | `640Mi`          |
 | `cfssl.persistentVolumeClaimName` | Point to an existing Cfssl Persistent Volume Claim (PVC) |                  |
@@ -411,19 +429,6 @@ The following table lists the configurable parameters of the Black Duck chart an
 | `cfssl.affinity`                  | Cfssl node affinity for pod assignment                   | `{}`             |
 | `cfssl.podSecurityContext`        | Cfssl security context at pod level                      | `{}`             |
 | `cfssl.securityContext`           | Cfssl security context at container level                | `{}`             |
-
-### Documentation Pod Configuration
-
-| Parameter                                 | Description                                        | Default |
-|-------------------------------------------|----------------------------------------------------|---------|
-| `documentation.registry`                  | Image repository to be override at container level |         |
-| `documentation.resources.limits.memory`   | Documentation container Memory Limit               | `512Mi` |
-| `documentation.resources.requests.memory` | Documentation container Memory request             | `512Mi` |
-| `documentation.nodeSelector`              | Documentation node labels for pod assignment       | `{}`    |
-| `documentation.tolerations`               | Documentation node tolerations for pod assignment  | `[]`    |
-| `documentation.affinity`                  | Documentation node affinity for pod assignment     | `{}`    |
-| `documentation.podSecurityContext`        | Documentation security context at pod level        | `{}`    |
-| `documentation.securityContext`           | Documentation security context at container level  | `{}`    |
 
 ### Job runner Pod Configuration
 
@@ -612,7 +617,7 @@ storage:
 | Parameter                             | Description                                        | Default          |
 |---------------------------------------|----------------------------------------------------|------------------|
 | `webserver.registry`                  | Image repository to be override at container level |                  |
-| `webserver.imageTag`                  | Image tag to be override at container level        | `2026.7.3` |
+| `webserver.imageTag`                  | Image tag to be override at container level        | `2026.11.0` |
 | `webserver.resources.limits.memory`   | Webserver container Memory Limit                   | `512Mi`          |
 | `webserver.resources.requests.memory` | Webserver container Memory request                 | `512Mi`          |
 | `webserver.nodeSelector`              | Webserver node labels for pod assignment           | `{}`             |
